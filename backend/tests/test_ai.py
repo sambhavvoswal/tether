@@ -262,3 +262,20 @@ def test_ai_note_organisation_requires_therapist_approval(connected):
     r = therapist.put(f"/therapist/sessions/{s['id']}/note", {"notes": raw, "approve": True})
     assert r.json()["note"]["status"] == "approved"
     assert r.json()["status"] == "completed"
+
+
+def test_note_organisation_splits_paragraphs_and_hindi():
+    from app.ai.therapist_ai import heuristic_note_organisation
+
+    en = heuristic_note_organisation(
+        "Client discussed work stress. Plan: try a short walk daily. "
+        "Follow up on sleep next week. Goal: reduce overthinking."
+    )
+    assert en["key_points"] == ["Client discussed work stress.", "Plan: try a short walk daily."]
+    assert en["follow_ups"] == ["Follow up on sleep next week."]
+    assert en["goals"] == ["Goal: reduce overthinking."]
+
+    hi = heuristic_note_organisation("परीक्षा के तनाव पर बात हुई। अगले सत्र में नींद पर बात करेंगे। लक्ष्य: रोज़ टहलना")
+    assert hi["key_points"] == ["परीक्षा के तनाव पर बात हुई।"]
+    assert hi["follow_ups"] == ["अगले सत्र में नींद पर बात करेंगे।"]
+    assert hi["goals"] == ["लक्ष्य: रोज़ टहलना"]

@@ -32,11 +32,11 @@ from app.services.sharing import apply_sharing
 
 DEMO_PASSWORD = "Tether-demo-2026"
 ACCOUNTS = {
-    "admin": "admin@tether.local",
-    "therapist": "therapist@tether.local",
-    "client": "client@tether.local",
-    "teen": "teen@tether.local",
-    "clinic": "clinic@tether.local",
+    "admin": "admin@tether.example",
+    "therapist": "therapist@tether.example",
+    "client": "client@tether.example",
+    "teen": "teen@tether.example",
+    "clinic": "clinic@tether.example",
 }
 
 

@@ -46,10 +46,10 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_username: str = ""
     smtp_password: str = ""
-    smtp_from: str = "Tether <no-reply@tether.local>"
+    smtp_from: str = "Tether <no-reply@tether.example>"
     smtp_starttls: bool = True
     sms_backend: Literal["console"] = "console"
-    support_email: str = "support@tether.local"
+    support_email: str = "support@tether.example"
 
     # --- AI ------------------------------------------------------------------
     # "local" is a deterministic, rule-based provider used for development and

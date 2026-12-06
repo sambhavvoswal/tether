@@ -155,15 +155,22 @@ def pre_session_summary(journals: list[dict], moods: list[dict], last_followups:
     return parsed, provider.name
 
 
+_FOLLOW_UP = re.compile(
+    r"(follow[- ]?up|next (time|session)|homework|to ?do|check in|revisit|फ़ॉलो|फॉलो|अगले सत्र|अगली बार)"
+)
+
+
 def heuristic_note_organisation(raw: str) -> dict:
-    lines = [re.sub(r"^[\s\-\*•\d.)]+", "", ln).strip() for ln in re.split(r"[\n;]+", raw)]
+    # Split on new lines, semicolons and sentence ends (including the Hindi danda).
+    parts = re.split(r"[\n;]+|(?<=[.!?\u0964])\s+", raw)
+    lines = [re.sub(r"^[\s\-\*•\d.)]+", "", ln).strip() for ln in parts]
     lines = [ln for ln in lines if ln]
     follow, goals, points = [], [], []
     for ln in lines:
         low = ln.lower()
-        if re.match(r"(follow[- ]?up|next (time|session)|homework|to ?do|check in|revisit)", low):
+        if _FOLLOW_UP.match(low):
             follow.append(ln)
-        elif "goal" in low or low.startswith("aim"):
+        elif "goal" in low or low.startswith("aim") or "लक्ष्य" in low:
             goals.append(ln)
         else:
             points.append(ln)
