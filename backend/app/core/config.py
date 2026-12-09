@@ -1,8 +1,11 @@
 """Application settings, loaded from environment variables (prefix ``TETHER_``)."""
 
+import os
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
+from cryptography.fernet import Fernet
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,14 +19,16 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     cors_origins: list[str] = ["http://localhost:5173"]
 
-    database_url: str = "postgresql+psycopg2://tether:tether@localhost:5432/tether"
+    database_url: str = "postgresql+psycopg2://tether@localhost:5432/tether"
 
     # --- Secrets -----------------------------------------------------------
     # JWT signing secret. MUST be overridden outside development.
     secret_key: str = "dev-insecure-secret-change-me-0123456789abcdef"
     # Fernet key (urlsafe base64, 32 bytes) used for field-level encryption at rest
-    # and for encrypting temporary audio files. MUST be overridden outside development.
-    data_encryption_key: str = "cCWG9tUBDyYsLrKj3MBbhbg5XyUz6mHQqmDsY0q6Bcc="
+    # and for encrypting temporary audio files. Required in production. In development
+    # a key is generated once and kept in ./var (git-ignored); tests use a throwaway key.
+    data_encryption_key: str = ""
+    dev_key_file: str = "./var/dev-data-encryption.key"
 
     # --- Auth --------------------------------------------------------------
     access_token_minutes: int = 15
@@ -88,9 +93,30 @@ class Settings(BaseSettings):
         if self.environment == "production":
             if self.secret_key.startswith("dev-insecure"):
                 raise ValueError("TETHER_SECRET_KEY must be set in production")
-            if self.data_encryption_key == Settings.model_fields["data_encryption_key"].default:
+            if not self.data_encryption_key.strip():
                 raise ValueError("TETHER_DATA_ENCRYPTION_KEY must be set in production")
+        elif not self.data_encryption_key.strip():
+            if self.environment == "test":
+                self.data_encryption_key = Fernet.generate_key().decode()
+            else:
+                self.data_encryption_key = _dev_encryption_key(self.dev_key_file)
         return self
+
+
+def _dev_encryption_key(path: str) -> str:
+    """Load the local development key, creating it on first use. Never used in production."""
+    key_file = Path(path)
+    if key_file.exists():
+        return key_file.read_text().strip()
+    key_file.parent.mkdir(parents=True, exist_ok=True)
+    key = Fernet.generate_key().decode()
+    try:
+        fd = os.open(key_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:  # another process created it first
+        return key_file.read_text().strip()
+    with os.fdopen(fd, "w") as fh:
+        fh.write(key + "\n")
+    return key
 
 
 @lru_cache

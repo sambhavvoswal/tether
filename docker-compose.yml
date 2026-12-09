@@ -5,7 +5,7 @@ services:
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: tether
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tether}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: tether
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -22,8 +22,9 @@ services:
       - path: .env
         required: false
     environment:
-      TETHER_DATABASE_URL: postgresql+psycopg2://tether:${POSTGRES_PASSWORD:-tether}@db:5432/tether
+      TETHER_DATABASE_URL: postgresql+psycopg2://tether:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/tether
       TETHER_TEMP_STORAGE_DIR: /app/var/tmp-audio
+      TETHER_DATA_ENCRYPTION_KEY: ${TETHER_DATA_ENCRYPTION_KEY:?Set TETHER_DATA_ENCRYPTION_KEY in .env}
     volumes:
       - audio-tmp:/app/var/tmp-audio
     depends_on:
@@ -39,8 +40,9 @@ services:
       - path: .env
         required: false
     environment:
-      TETHER_DATABASE_URL: postgresql+psycopg2://tether:${POSTGRES_PASSWORD:-tether}@db:5432/tether
+      TETHER_DATABASE_URL: postgresql+psycopg2://tether:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/tether
       TETHER_TEMP_STORAGE_DIR: /app/var/tmp-audio
+      TETHER_DATA_ENCRYPTION_KEY: ${TETHER_DATA_ENCRYPTION_KEY:?Set TETHER_DATA_ENCRYPTION_KEY in .env}
     volumes:
       - audio-tmp:/app/var/tmp-audio
     depends_on:

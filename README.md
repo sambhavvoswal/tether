@@ -57,8 +57,9 @@ Privacy and security, in short:
 cp .env.example .env
 ```
 
-For anything beyond a local trial, fill in `TETHER_SECRET_KEY` and `TETHER_DATA_ENCRYPTION_KEY`
-(the commands to generate them are in `.env.example`) and set `TETHER_ENVIRONMENT=production`.
+Fill in `POSTGRES_PASSWORD` and `TETHER_DATA_ENCRYPTION_KEY` (the commands to generate them are in
+`.env.example`); Docker Compose won't start without them. For anything beyond a local trial, also
+set `TETHER_SECRET_KEY` and `TETHER_ENVIRONMENT=production`.
 Production mode refuses to start with the development keys and marks the refresh cookie `Secure`,
 so it must be served over HTTPS (put a TLS-terminating proxy in front of the `web` service).
 
@@ -100,7 +101,7 @@ Backend:
 cd backend
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-export TETHER_DATABASE_URL=postgresql+psycopg2://tether:tether@localhost:5432/tether
+export TETHER_DATABASE_URL=postgresql+psycopg2://tether:YOUR_PASSWORD@localhost:5432/tether
 alembic upgrade head
 python -m app.cli seed-demo
 uvicorn app.main:app --reload

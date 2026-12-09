@@ -18,7 +18,8 @@ jobs:
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: tether
-          POSTGRES_PASSWORD: tether
+          # Throwaway CI database: no password needed.
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: tether_test
         ports:
           - 5432:5432
@@ -26,7 +27,7 @@ jobs:
           --health-cmd "pg_isready -U tether -d tether_test"
           --health-interval 5s --health-timeout 5s --health-retries 20
     env:
-      TETHER_DATABASE_URL: postgresql+psycopg2://tether:tether@localhost:5432/tether_test
+      TETHER_DATABASE_URL: postgresql+psycopg2://tether@localhost:5432/tether_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,9 +41,9 @@ jobs:
       - run: pytest
       - name: Migrations apply cleanly
         env:
-          TETHER_DATABASE_URL: postgresql+psycopg2://tether:tether@localhost:5432/tether_test
+          TETHER_DATABASE_URL: postgresql+psycopg2://tether@localhost:5432/tether_test
         run: |
-          psql postgresql://tether:tether@localhost:5432/tether_test -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+          psql postgresql://tether@localhost:5432/tether_test -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
           alembic upgrade head
           alembic check
 
