@@ -91,6 +91,12 @@ docker compose --profile ollama up -d
 docker compose exec ollama ollama pull llama3.1:8b
 ```
 
+## Free hosting (Vercel + Render + Neon)
+
+For a $0 demo or pilot deployment without Docker, see [docs/deploy-free.md](docs/deploy-free.md):
+the web app on Vercel (`frontend/vercel.json`), the API on Render (`render.yaml`), Postgres with
+pgvector on Neon, and the hourly jobs on GitHub Actions (`.github/workflows/jobs.yml`).
+
 ## Running locally for development
 
 Requirements: Python 3.12+, Node 22+, PostgreSQL 16 (the `vector` extension is used if available).

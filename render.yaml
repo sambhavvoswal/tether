@@ -1,0 +1,45 @@
+# Render Blueprint for the Tether API (free plan, native Python runtime: no Docker).
+# The web app is hosted on Vercel (frontend/vercel.json) and the database on Neon.
+# See docs/deploy-free.md for the full walkthrough.
+services:
+  - type: web
+    name: tether-api
+    runtime: python
+    plan: free
+    # Pick the Render region closest to your Neon project's region.
+    region: singapore
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Free instances have no pre-deploy step, so migrations run on start (they are idempotent).
+    startCommand: >-
+      alembic upgrade head &&
+      exec uvicorn app.main:app --host 0.0.0.0 --port $PORT
+      --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13"
+      - key: TETHER_ENVIRONMENT
+        value: production
+      # Neon *direct* (non-pooler) connection string, in SQLAlchemy form:
+      # postgresql+psycopg2://USER:PASSWORD@ep-xxx.REGION.aws.neon.tech/neondb?sslmode=require
+      - key: TETHER_DATABASE_URL
+        sync: false
+      - key: TETHER_SECRET_KEY
+        generateValue: true
+      # Fernet key. Keep a copy somewhere safe: losing it makes encrypted data unreadable.
+      - key: TETHER_DATA_ENCRYPTION_KEY
+        sync: false
+      # Your Vercel URL, e.g. https://tether.vercel.app
+      - key: TETHER_FRONTEND_URL
+        sync: false
+      # JSON list, e.g. ["https://tether.vercel.app"]
+      - key: TETHER_CORS_ORIGINS
+        sync: false
+      - key: TETHER_EMAIL_BACKEND
+        value: console
+      - key: TETHER_AI_PROVIDER
+        value: local
+      - key: TETHER_TRANSCRIPTION_PROVIDER
+        value: disabled
