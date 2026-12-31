@@ -41,5 +41,13 @@ services:
         value: console
       - key: TETHER_AI_PROVIDER
         value: local
+      # Voice notes are transcribed by Groq's hosted Whisper, so recordings are sent to Groq.
+      # Set the provider to disabled to turn this off. See docs/deploy-free.md.
       - key: TETHER_TRANSCRIPTION_PROVIDER
-        value: disabled
+        value: openai_compatible
+      - key: TETHER_TRANSCRIPTION_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: TETHER_TRANSCRIPTION_MODEL
+        value: whisper-large-v3-turbo
+      - key: TETHER_TRANSCRIPTION_API_KEY
+        sync: false

@@ -8,6 +8,8 @@ import { useI18n } from "../../i18n";
 import { categoryDefault, isConnected, useSharingOverview } from "./Journal";
 
 const MAX_SECONDS = 10 * 60;
+// Plenty for speech, and keeps a 10-minute note around 2.5 MB: AWS Lambda accepts about 4 MB.
+const AUDIO_BITS_PER_SECOND = 32_000;
 
 function pickMime(): string {
   const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
@@ -49,7 +51,7 @@ export function VoiceJournal() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = pickMime();
-      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      const rec = new MediaRecorder(stream, { audioBitsPerSecond: AUDIO_BITS_PER_SECOND, ...(mime ? { mimeType: mime } : {}) });
       chunks.current = [];
       rec.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
       rec.onstop = () => {

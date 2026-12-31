@@ -8,6 +8,7 @@ give no backup, uptime or compliance guarantees.
 | Web app (static Vite build) | Vercel Hobby (non-commercial use only) | `frontend/vercel.json` |
 | API (FastAPI, native Python, no Docker) | Render free web service | `render.yaml` |
 | Database (Postgres 16 + pgvector) | Neon free | — |
+| Voice transcription | Groq free tier (hosted Whisper) | `render.yaml` |
 | Hourly housekeeping jobs | GitHub Actions | `.github/workflows/jobs.yml` |
 
 The browser only ever talks to Vercel: `/api/*` is proxied to Render, so the app stays
@@ -49,6 +50,20 @@ Render generates `TETHER_SECRET_KEY` for you.
 4. Deploy. Migrations run on every start. Check `https://<service>.onrender.com/api/health`.
 5. Note the service URL. If `tether-api` was taken, Render adds a suffix: update the
    destination in `frontend/vercel.json` to match.
+
+### Voice transcription (Groq)
+
+Render's free instance is too small to run Whisper, so voice notes are sent to Groq.
+
+1. Create an account at console.groq.com and turn on **Zero Data Retention** under
+   Settings → Data Controls. Otherwise Groq may keep data for up to 30 days.
+2. Create an API key and set it as `TETHER_TRANSCRIPTION_API_KEY` in Render. If the service already
+   exists, add it by hand under the service's **Environment** tab: Render only asks for new
+   secrets when a Blueprint is first created.
+
+Recordings leave your infrastructure and are processed in the US. Use demo data only until decision 9
+in [open-decisions.md](open-decisions.md) is settled. To turn transcription off, set
+`TETHER_TRANSCRIPTION_PROVIDER` to `disabled` in `render.yaml`.
 
 ## 4. Vercel (web app)
 
